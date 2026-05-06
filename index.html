@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AllerGen Intake V2</title>
+  <link rel="stylesheet" href="intake.css" />
+</head>
+<body>
+  <header class="hero">
+    <div>
+      <p class="eyebrow">AllerGen Intake V2</p>
+      <h1>Collect restaurant allergen data without spreadsheets.</h1>
+      <p class="subtitle">Build sections, add menu items, mark each allergen as Clear, Cross Contamination, or Contains, then export one file for AllerGen Builder.</p>
+    </div>
+    <div class="hero-actions">
+      <button id="saveProjectBtn" class="secondary">Save Project File</button>
+      <label class="file-button">
+        Load Project File
+        <input id="loadProjectInput" type="file" accept=".json,application/json" />
+      </label>
+    </div>
+  </header>
+
+  <main class="layout">
+    <aside class="sidebar">
+      <button class="nav-btn active" data-view="restaurant">1. Restaurant Info</button>
+      <button class="nav-btn" data-view="allergens">2. Allergens</button>
+      <button class="nav-btn" data-view="menu">3. Menu Items</button>
+      <button class="nav-btn" data-view="review">4. Review & Export</button>
+
+      <div class="progress-card">
+        <span class="progress-label">Steps 1–3 Progress</span>
+        <strong id="progressText">0% complete</strong>
+        <div class="progress-track"><div id="progressFill"></div></div>
+        <p id="progressDetails">Complete Restaurant Info, Allergens, and Menu Items to prepare for export.</p>
+      </div>
+
+      <div class="drop-zone" id="dropZone">
+        <strong>Drag & Drop Saved Project Files</strong>
+        <span>Drop a saved `.json` project file here to reload your work.</span>
+      </div>
+    </aside>
+
+    <section class="workspace">
+      <section class="view active" id="view-restaurant">
+        <div class="panel">
+          <h2>Restaurant Info</h2>
+          <div class="grid two">
+            <label>Restaurant Name <input id="restaurantName" placeholder="Example: Cafe Tu Tu Tango" /></label>
+            <label>Menu Version / Date <input id="menuVersion" placeholder="Example: Spring 2026" /></label>
+            <label>Contact Name <input id="contactName" placeholder="Manager / chef name" /></label>
+            <label>Contact Email <input id="contactEmail" placeholder="name@example.com" /></label>
+            <label>Contact Phone <input id="contactPhone" placeholder="Optional" /></label>
+          </div>
+          <label>Disclaimer / Guest Note
+            <textarea id="disclaimer" rows="4">Always tell your server about allergies before ordering. Ingredient lists can change, and cross-contact may be possible.</textarea>
+          </label>
+        </div>
+      </section>
+
+      <section class="view" id="view-allergens">
+        <div class="panel">
+          <div class="row">
+            <div>
+              <h2>Allergen List</h2>
+              <p class="hint">These become the allergen options for every menu item.</p>
+            </div>
+            <button id="refreshAllergensBtn" class="secondary">Refresh Allergen List</button>
+          </div>
+          <label>Allergens, separated by commas
+            <textarea id="allergensInput" rows="5">Milk, Egg, Fish, Shellfish, Tree Nuts, Peanuts, Wheat/Gluten, Soy/Soybean, Sesame</textarea>
+          </label>
+          <p class="warning">Changing allergens after entering menu data will keep matching allergen names and add new ones as blank.</p>
+        </div>
+      </section>
+
+      <section class="view" id="view-menu">
+        <div class="panel">
+          <div class="row">
+            <div>
+              <h2>Menu Sections & Items</h2>
+              <p class="hint">Add sections like Appetizers, Entrees, Desserts, then add items inside each section.</p>
+            </div>
+            <button id="addSectionBtn" class="primary">Add Section</button>
+          </div>
+          <div id="sectionsContainer" class="sections"></div>
+        </div>
+      </section>
+
+      <section class="view" id="view-review">
+        <div class="panel">
+          <div class="row">
+            <div>
+              <h2>Review & Export</h2>
+              <p class="hint">Check what still needs attention before sending the file to AllerGen Builder.</p>
+            </div>
+            <button id="exportBuilderBtn" class="primary">Export for Builder</button>
+          </div>
+          <div class="review-grid">
+            <article class="review-card"><span>Sections</span><strong id="sectionCount">0</strong></article>
+            <article class="review-card"><span>Menu Items</span><strong id="itemCount">0</strong></article>
+            <article class="review-card"><span>Complete Items</span><strong id="completeCount">0</strong></article>
+            <article class="review-card"><span>Needs Review</span><strong id="missingCount">0</strong></article>
+          </div>
+          <div id="missingList" class="missing-list"></div>
+        </div>
+      </section>
+    </section>
+  </main>
+
+  <div id="editorModal" class="modal" hidden>
+    <div class="modal-card">
+      <div class="row">
+        <div>
+          <p class="eyebrow">Menu Item</p>
+          <h2 id="editorTitle">Edit Item</h2>
+        </div>
+        <button id="closeEditorBtn" class="secondary">Close</button>
+      </div>
+
+      <label>Item Name <input id="editItemName" /></label>
+      <label>Description <textarea id="editItemDescription" rows="3" placeholder="Optional description shown on the guest website"></textarea></label>
+
+      <div class="allergen-editor-header">
+        <span>Allergen</span>
+        <span>Clear</span>
+        <span>Cross</span>
+        <span>Contains</span>
+      </div>
+      <div id="allergenStatusEditor" class="allergen-status-editor"></div>
+
+      <div class="modal-actions">
+        <button id="deleteItemBtn" class="danger">Delete Item</button>
+        <button id="saveItemBtn" class="primary">Save Item</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast"></div>
+  <script src="intake.js"></script>
+</body>
+</html>
